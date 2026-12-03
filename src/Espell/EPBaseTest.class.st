@@ -1,32 +1,34 @@
 Class {
-	#name : #EPBaseTest,
-	#superclass : #TestCase,
+	#name : 'EPBaseTest',
+	#superclass : 'TestCase',
 	#instVars : [
 		'kernel',
 		'objectSpace'
 	],
-	#category : #'Espell-Tests'
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPBaseTest class >> resources [
 
 	^{ EPTestResource }
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPBaseTest >> backend [
 
 	^ objectSpace backend
 ]
 
-{ #category : #helpers }
+{ #category : 'helpers' }
 EPBaseTest >> mirrorOn: anInteger [
 
 	^ self backend smallIntegerMirrorOn: anInteger
 ]
 
-{ #category : #running }
+{ #category : 'running' }
 EPBaseTest >> setUp [
 
 	super setUp.

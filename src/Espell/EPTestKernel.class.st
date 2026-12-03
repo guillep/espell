@@ -22,8 +22,8 @@ I also play the role of the image builder of the bootstrap for the AST interpret
 - **globals** (`Dictionary`): the globals that interpreted code assigns, which are not classes.
 "
 Class {
-	#name : #EPTestKernel,
-	#superclass : #Object,
+	#name : 'EPTestKernel',
+	#superclass : 'Object',
 	#instVars : [
 		'objectSpace',
 		'classes',
@@ -31,10 +31,12 @@ Class {
 		'interpreter',
 		'globals'
 	],
-	#category : #'Espell-Tests'
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> allInstanceVariableNamesOf: aName [
 
 	| superclassName |
@@ -44,7 +46,7 @@ EPTestKernel >> allInstanceVariableNamesOf: aName [
 		   ifNotNil: [ self allInstanceVariableNamesOf: superclassName ]) , (self instanceVariableNamesOf: aName)
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> allocateClassTable [
 
 	"Allocate the root of the class table and enough pages for the classes and metaclasses of the kernel, from the first ordinary class index."
@@ -62,7 +64,7 @@ EPTestKernel >> allocateClassTable [
 	memory setHiddenRootsObj: tableRoot
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> allocateFreeLists [
 
 	| memory freeLists |
@@ -72,13 +74,13 @@ EPTestKernel >> allocateFreeLists [
 	memory initializeFreeSpacePostLoad: freeLists
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestKernel >> backend [
 
 	^ objectSpace backend
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> bindingOf: aName [
 
 	(self includesClassNamed: aName) ifFalse: [ ^ nil ].
@@ -87,7 +89,7 @@ EPTestKernel >> bindingOf: aName [
 		  yourself
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> build [
 
 	self
@@ -102,7 +104,7 @@ EPTestKernel >> build [
 		createInterpreter
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> classForClassMirror: aClassMirror [
 
 	"Answer the Ring definition of a class or a metaclass of the kernel."
@@ -111,7 +113,7 @@ EPTestKernel >> classForClassMirror: aClassMirror [
 	^ self definitionNamed: aClassMirror className
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> classLoader [
 
 	"The AST evaluator asks the class loader whether a do-it is a class definition. The kernel has no class loader."
@@ -119,19 +121,19 @@ EPTestKernel >> classLoader [
 	^ self
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestKernel >> classMirrorNamed: aName [
 
 	^ classes at: aName
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> classNamed: aName [
 
 	^ (self classMirrorNamed: aName) asRemoteClassOrTraitFromEnvironment: self
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> classSpecifications [
 
 	"Name, superclass, layout, instance variables, class variables and shared pools of the classes of the kernel, superclasses first.
@@ -153,7 +155,7 @@ EPTestKernel >> classSpecifications [
 	     #( #SmalltalkImage #Object #fixed 'globals' '' '' ) )
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createClassNamed: aName [
 
 	| metaclass class |
@@ -164,14 +166,14 @@ EPTestKernel >> createClassNamed: aName [
 	classes at: aName put: class
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createClasses [
 
 	self createMetaclass.
 	self classSpecifications do: [ :definition | definition first = #Metaclass ifFalse: [ self createClassNamed: definition first ] ]
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createInterpreter [
 
 	interpreter := EPASTEvaluator new
@@ -183,7 +185,7 @@ EPTestKernel >> createInterpreter [
 	objectSpace interpreter: interpreter
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createMetaclass [
 
 	"Metaclass and its metaclass are instances of each other, so we create them from nothing, with a temporary class index, and then set their classes."
@@ -196,7 +198,7 @@ EPTestKernel >> createMetaclass [
 	classes at: #Metaclass put: metaclass
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createObjectSpace [
 
 	objectSpace := EPObjectSpace new.
@@ -207,7 +209,7 @@ EPTestKernel >> createObjectSpace [
 	classes := Dictionary new
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createSystemDefinition [
 
 	"Describe the classes and the methods of the kernel in a Ring model. The AST interpreter reads the methods there, as it reads the sources of the bootstrapped kernel in the bootstrap."
@@ -234,7 +236,7 @@ EPTestKernel >> createSystemDefinition [
 		behavior compile: specification third classified: 'kernel' ]
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createSystemDictionary [
 
 	| systemDictionary smalltalk |
@@ -250,7 +252,7 @@ EPTestKernel >> createSystemDictionary [
 			 yourself)
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> createVMObjects [
 
 	"Create nil, false and true, then the free lists and the class table, which the memory manager expects right after them, then the special objects array."
@@ -270,13 +272,13 @@ EPTestKernel >> createVMObjects [
 		trueObject: objectSpace trueObject
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> definitionNamed: aName [
 
 	^ systemDefinition ask behaviorNamed: aName
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> formatOf: aName [
 
 	"The format of the instances of the class: the instance specification shifted by 16 bits plus the number of instance variables."
@@ -296,26 +298,26 @@ EPTestKernel >> formatOf: aName [
 		   ifFalse: [ 1 ]) << 16 + size
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> globalNamed: aName [
 
 	(self includesClassNamed: aName) ifTrue: [ ^ self classMirrorNamed: aName asSymbol ].
 	^ globals at: aName
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> globalNamed: aName put: aValue [
 
 	globals at: aName put: aValue
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> includesClassNamed: aName [
 
 	^ classes includesKey: aName asSymbol
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> initializeClassNamed: aName [
 
 	| definition class metaclass mapping |
@@ -341,13 +343,13 @@ EPTestKernel >> initializeClassNamed: aName [
 		instanceVariableAtIndex: (self slotIndexOf: #thisClass in: #Metaclass) put: class
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> initializeClasses [
 
 	self classSpecifications do: [ :definition | self initializeClassNamed: definition first ]
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> installSpecialClasses [
 
 	"Tell the backend which classes the VM knows. This also puts the classes of the immediate objects and Array at their fixed indexes in the class table."
@@ -371,49 +373,49 @@ EPTestKernel >> installSpecialClasses [
 	objectSpace trueObject setClass: (self classMirrorNamed: #True)
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> instanceSideOf: aMetaclassMirror [
 
 	^ (aMetaclassMirror instanceVariableAtIndex: (self slotIndexOf: #thisClass in: #Metaclass)) asClassMirror
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> instanceSizeOf: aName [
 
 	^ (self allInstanceVariableNamesOf: aName) size
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> instanceVariableNamesOf: aName [
 
 	^ ((self specificationOf: aName) at: 4) substrings collect: [ :each | each asSymbol ]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestKernel >> interpreter [
 
 	^ interpreter
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> isClassDefinition: aString [
 
 	^ false
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> isMeta: aClassMirror [
 
 	^ aClassMirror basicClass target address = (self classMirrorNamed: #Metaclass) target address
 ]
 
-{ #category : #'code provider' }
+{ #category : 'code provider' }
 EPTestKernel >> metaclassForClassMirror: aClassMirror [
 
 	^ EPRemoteMetaClass on: aClassMirror environment: self
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> methodSpecifications [
 
 	"Class, side and source of the methods that the tests interpret."
@@ -451,13 +453,13 @@ EPTestKernel >> methodSpecifications [
 	^ SecondsInMinute' ) )
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> newArrayWithAll: aCollection [
 
 	^ objectSpace newArrayWithAll: aCollection asArray
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> newClassPoolFor: aName [
 
 	| classVariableNames |
@@ -466,7 +468,7 @@ EPTestKernel >> newClassPoolFor: aName [
 	^ self newDictionaryOf: #Dictionary withAll: (classVariableNames collect: [ :each | objectSpace newAssociationWithKey: (self symbol: each asSymbol) andValue: objectSpace nilObject ])
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> newClassWithFormat: aClassFormat forInstancesOfFormat: anInstanceFormat [
 
 	"EPObjectSpace>>#createClassWithFormat:forInstancesOfFormat: creates the object with the class index 0, which the memory manager takes for a forwarder. We use the class index of the hidden arrays until the class is set."
@@ -477,7 +479,7 @@ EPTestKernel >> newClassWithFormat: aClassFormat forInstancesOfFormat: anInstanc
 	^ class
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> newDictionaryOf: aClassName withAll: someAssociations [
 
 	"The dictionaries of Espell are read by a linear search on their array, so we do not hash the associations."
@@ -490,7 +492,7 @@ EPTestKernel >> newDictionaryOf: aClassName withAll: someAssociations [
 	^ dictionary
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> newMethodDictionary [
 
 	| methodDictionary |
@@ -501,7 +503,7 @@ EPTestKernel >> newMethodDictionary [
 	^ methodDictionary
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> newSharedPoolsFor: aName [
 
 	| pools sharedPools |
@@ -515,19 +517,19 @@ EPTestKernel >> newSharedPoolsFor: aName [
 	^ sharedPools
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestKernel >> objectMemory [
 
 	^ self backend objectMemory
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestKernel >> objectSpace [
 
 	^ objectSpace
 ]
 
-{ #category : #building }
+{ #category : 'building' }
 EPTestKernel >> prepareForExecution [
 
 	"Move the objects to the old space and set up the interpreter, so the simulator can execute primitives, as the bootstrap does after creating its first objects."
@@ -546,25 +548,25 @@ EPTestKernel >> prepareForExecution [
 		setCheckForLeaks: 0
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> slotIndexOf: aSlotName in: aClassName [
 
 	^ (self allInstanceVariableNamesOf: aClassName) indexOf: aSlotName
 ]
 
-{ #category : #definitions }
+{ #category : 'definitions' }
 EPTestKernel >> specificationOf: aName [
 
 	^ self classSpecifications detect: [ :definition | definition first = aName ]
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 EPTestKernel >> symbol: aSymbol [
 
 	^ aSymbol asLiteralInObjectSpace: objectSpace
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestKernel >> systemDefinition [
 
 	^ systemDefinition

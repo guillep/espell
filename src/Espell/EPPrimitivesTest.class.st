@@ -1,10 +1,12 @@
 Class {
-	#name : #EPPrimitivesTest,
-	#superclass : #EPBaseTest,
-	#category : #'Espell-Tests'
+	#name : 'EPPrimitivesTest',
+	#superclass : 'EPBaseTest',
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveAdd [
 
 	| result |
@@ -13,7 +15,7 @@ EPPrimitivesTest >> testPrimitiveAdd [
 	self assert: result value asSmallInteger equals: 3
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveBasicNewWithSize [
 
 	| result |
@@ -23,7 +25,7 @@ EPPrimitivesTest >> testPrimitiveBasicNewWithSize [
 	self assert: (result value at: 2) isNilObject
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveClassOfImmediateObject [
 
 	| result |
@@ -31,7 +33,7 @@ EPPrimitivesTest >> testPrimitiveClassOfImmediateObject [
 	self assert: result value target address equals: self backend smallIntegerClass target address
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveFailsWithWrongArgument [
 
 	| result |
@@ -39,7 +41,7 @@ EPPrimitivesTest >> testPrimitiveFailsWithWrongArgument [
 	self assert: result hasFailed
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveGreaterThanAnswersFalse [
 
 	| result |
@@ -47,7 +49,7 @@ EPPrimitivesTest >> testPrimitiveGreaterThanAnswersFalse [
 	self assert: (result value pointsToSameObject: self backend falseObject)
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveLessThanAnswersTrue [
 
 	| result |
@@ -55,7 +57,7 @@ EPPrimitivesTest >> testPrimitiveLessThanAnswersTrue [
 	self assert: (result value pointsToSameObject: self backend trueObject)
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveStringAt [
 
 	| result |
@@ -63,7 +65,7 @@ EPPrimitivesTest >> testPrimitiveStringAt [
 	self assert: result value asLocalLiteral equals: $b
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPPrimitivesTest >> testPrimitiveStringAtPut [
 
 	| string |

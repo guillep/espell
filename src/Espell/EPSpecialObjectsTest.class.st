@@ -1,10 +1,12 @@
 Class {
-	#name : #EPSpecialObjectsTest,
-	#superclass : #EPBaseTest,
-	#category : #'Espell-Tests'
+	#name : 'EPSpecialObjectsTest',
+	#superclass : 'EPBaseTest',
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testArrayClassIsInTheClassTable [
 
 	| memory |
@@ -13,44 +15,44 @@ EPSpecialObjectsTest >> testArrayClassIsInTheClassTable [
 	self assert: (memory classAtIndex: memory arrayClassIndexPun) equals: self backend arrayClass target address
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testCharacterClassIsAtIndexTwoOfTheClassTable [
 
 	self assert: (self backend objectMemory classAtIndex: 2) equals: self backend characterClass target address
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testFalseObjectIsFalse [
 
 	self deny: objectSpace backend falseObject asBoolean.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testImmediateObjectsHaveTheirSpecialClass [
 
 	self assert: ((self mirrorOn: 2) basicClass pointsToSameObject: self backend smallIntegerClass).
 	self assert: (($a asLiteralInObjectSpace: objectSpace) basicClass pointsToSameObject: self backend characterClass)
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testNilObjectIsNil [
 
 	self assert: objectSpace backend nilObject isNilObject.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testSmallIntegerClassIsAtIndexOneOfTheClassTable [
 
 	self assert: (self backend objectMemory classAtIndex: 1) equals: self backend smallIntegerClass target address
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testSmallIntegerIsSmallInteger [
 
 	self assert: (self mirrorOn: 2) isSmallInteger
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testSpecialObjectsArrayIsArray [
 
 	self
@@ -58,13 +60,13 @@ EPSpecialObjectsTest >> testSpecialObjectsArrayIsArray [
 		equals: objectSpace backend arrayClass
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testSystemDictionaryIsSystemDictionary [
 
 	self assert: objectSpace backend systemDictionary basicClass className equals: 'SystemDictionary'
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testSystemDictionaryNotEmpty [
 
 	| tally |
@@ -73,7 +75,7 @@ EPSpecialObjectsTest >> testSystemDictionaryNotEmpty [
 	self assert: tally asSmallInteger > 0
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPSpecialObjectsTest >> testTrueObjectIsTrue [
 
 	self assert: objectSpace backend trueObject asBoolean.

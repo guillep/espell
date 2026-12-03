@@ -1,20 +1,22 @@
 Class {
-	#name : #EPCompilationTest,
-	#superclass : #EPBaseTest,
+	#name : 'EPCompilationTest',
+	#superclass : 'EPBaseTest',
 	#instVars : [
 		'environment'
 	],
-	#category : #'Espell-Tests'
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #running }
+{ #category : 'running' }
 EPCompilationTest >> setUp [
 
 	super setUp.
 	environment := EPRemoteEnvironment on: self backend systemDictionary
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPCompilationTest >> testSemanticAnalysisWithClassVariable [
 
 	| ast compilationContext |
@@ -34,7 +36,7 @@ EPCompilationTest >> testSemanticAnalysisWithClassVariable [
 	self assert: ast binding ownerName equals: #Object.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPCompilationTest >> testSemanticAnalysisWithClassVariableInClassSide [
 
 	| ast compilationContext |
@@ -54,7 +56,7 @@ EPCompilationTest >> testSemanticAnalysisWithClassVariableInClassSide [
 	self assert: ast binding ownerName equals: #Object.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPCompilationTest >> testSemanticAnalysisWithGlobalVariable [
 
 	| ast compilationContext |
@@ -73,7 +75,7 @@ EPCompilationTest >> testSemanticAnalysisWithGlobalVariable [
 	self assert: ast binding name equals: #Object.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPCompilationTest >> testSemanticAnalysisWithPureConstants [
 
 	| ast compilationContext |
@@ -86,7 +88,7 @@ EPCompilationTest >> testSemanticAnalysisWithPureConstants [
 		doSemanticAnalysis.
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPCompilationTest >> testSemanticAnalysisWithSharedVariable [
 
 	| ast compilationContext |
