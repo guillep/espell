@@ -9,16 +9,18 @@ I look up the variables of the methods that `EPTestASTInterpreter` compiles, fro
 - **environment** (`EPTestKernel`): the kernel, which answers the globals and the definitions of the shared pools.
 "
 Class {
-	#name : #EPTestClassDefinition,
-	#superclass : #Object,
+	#name : 'EPTestClassDefinition',
+	#superclass : 'Object',
 	#instVars : [
 		'classDefinition',
 		'environment'
 	],
-	#category : #'Espell-Tests'
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #'instance creation' }
+{ #category : 'instance creation' }
 EPTestClassDefinition class >> on: aClassDefinition environment: anEnvironment [
 
 	^ self new
@@ -26,7 +28,7 @@ EPTestClassDefinition class >> on: aClassDefinition environment: anEnvironment [
 		  yourself
 ]
 
-{ #category : #lookup }
+{ #category : 'lookup' }
 EPTestClassDefinition >> classVariableBindingNamed: aName in: aClassDefinition [
 
 	^ EPClassVariableBinding new
@@ -34,7 +36,7 @@ EPTestClassDefinition >> classVariableBindingNamed: aName in: aClassDefinition [
 		  yourself
 ]
 
-{ #category : #lookup }
+{ #category : 'lookup' }
 EPTestClassDefinition >> classVariableBindingOf: aName [
 
 	"Look for the class variable in the classes of the hierarchy and in their shared pools."
@@ -51,20 +53,20 @@ EPTestClassDefinition >> classVariableBindingOf: aName [
 	^ nil
 ]
 
-{ #category : #lookup }
+{ #category : 'lookup' }
 EPTestClassDefinition >> definition: aClassDefinition definesClassVariable: aName [
 
 	^ aClassDefinition classVarNames includes: aName
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 EPTestClassDefinition >> initializeOn: aClassDefinition environment: anEnvironment [
 
 	classDefinition := aClassDefinition.
 	environment := anEnvironment
 ]
 
-{ #category : #lookup }
+{ #category : 'lookup' }
 EPTestClassDefinition >> lookupVar: aName declare: aBoolean [
 
 	classDefinition allSlots

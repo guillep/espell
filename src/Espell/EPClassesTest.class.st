@@ -1,10 +1,12 @@
 Class {
-	#name : #EPClassesTest,
-	#superclass : #EPBaseTest,
-	#category : #'Espell-Tests'
+	#name : 'EPClassesTest',
+	#superclass : 'EPBaseTest',
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testBasicNew [
 
 	| association |
@@ -14,7 +16,7 @@ EPClassesTest >> testBasicNew [
 	self assert: (association instanceVariableAtIndex: 1) isNilObject
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testBasicNewWithSize [
 
 	| array |
@@ -23,33 +25,33 @@ EPClassesTest >> testBasicNewWithSize [
 	self assert: (array at: 3) isNilObject
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testClassName [
 
 	self assert: (kernel classMirrorNamed: #Object) className equals: #Object
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testClassOfAMetaclassIsMetaclass [
 
 	self assert: (kernel classMirrorNamed: #Object) basicClass basicClass className equals: #Metaclass
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testInstanceFixedSize [
 
 	self assert: (kernel classMirrorNamed: #Association) instanceFixedSize equals: 2.
 	self assert: (kernel classMirrorNamed: #Array) instanceFixedSize equals: 0
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testIsBitsClass [
 
 	self assert: (kernel classMirrorNamed: #ByteString) isBitsClass.
 	self deny: (kernel classMirrorNamed: #Array) isBitsClass
 ]
 
-{ #category : #tests }
+{ #category : 'tests' }
 EPClassesTest >> testSuperclass [
 
 	self assert: (kernel classMirrorNamed: #Object) superclass className equals: #ProtoObject

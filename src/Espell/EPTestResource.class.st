@@ -8,34 +8,36 @@ I build the `EPTestKernel` shared by the tests of Espell, once for all the test 
 - **kernel** (`EPTestKernel`): the kernel built in `#setUp`.
 "
 Class {
-	#name : #EPTestResource,
-	#superclass : #TestResource,
+	#name : 'EPTestResource',
+	#superclass : 'TestResource',
 	#instVars : [
 		'kernel'
 	],
-	#category : #'Espell-Tests'
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestResource >> kernel [
 
 	^ kernel
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 EPTestResource >> objectSpace [
 
 	^ kernel objectSpace
 ]
 
-{ #category : #running }
+{ #category : 'running' }
 EPTestResource >> setUp [
 
 	super setUp.
 	kernel := EPTestKernel new build
 ]
 
-{ #category : #running }
+{ #category : 'running' }
 EPTestResource >> tearDown [
 
 	kernel := nil.

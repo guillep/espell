@@ -4,12 +4,14 @@ I am the AST interpreter of the tests of Espell. I compile the methods I interpr
 `EPTestKernel>>#createInterpreter` gives my class to its `EPASTEvaluator`.
 "
 Class {
-	#name : #EPTestASTInterpreter,
-	#superclass : #EPASTInterpreter,
-	#category : #'Espell-Tests'
+	#name : 'EPTestASTInterpreter',
+	#superclass : 'EPASTInterpreter',
+	#category : 'Espell-Tests',
+	#package : 'Espell',
+	#tag : 'Tests'
 }
 
-{ #category : #'method evaluation' }
+{ #category : 'method evaluation' }
 EPTestASTInterpreter >> classDefinitionOn: aClassDefinition [
 
 	^ EPTestClassDefinition on: aClassDefinition environment: evaluator environment
