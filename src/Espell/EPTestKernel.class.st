@@ -241,7 +241,8 @@ EPTestKernel >> createSystemDefinition [
 		| behavior |
 		behavior := self definitionNamed: specification first.
 		specification second = #class ifTrue: [ behavior := behavior classSide ].
-		behavior compile: specification third classified: 'kernel' ]
+		"Do not compile the method, because the variables of Ring do not have all the methods that the compiler of Pharo 14 needs."
+		(behavior ensureLocalMethodNamed: (OCParser parseMethod: specification third) selector) sourceCode: specification third ]
 ]
 
 { #category : 'building' }
