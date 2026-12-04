@@ -1,13 +1,13 @@
-Extension { #name : 'RBProgramNodeVisitor' }
+Extension { #name : 'OCProgramNodeVisitor' }
 
 { #category : '*AST-Interpreter-Extension' }
-RBProgramNodeVisitor >> visitClassDefinition: anEPASTClassDefinition [ 
+OCProgramNodeVisitor >> visitClassDefinition: anEPASTClassDefinition [ 
 	
 	^ anEPASTClassDefinition message acceptVisitor: self
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBProgramNodeVisitor >> visitTraitDefinition: anEPASTClassDefinition [ 
+OCProgramNodeVisitor >> visitTraitDefinition: anEPASTClassDefinition [ 
 	
 	^ anEPASTClassDefinition message acceptVisitor: self
 ]

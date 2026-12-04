@@ -1,7 +1,7 @@
-Extension { #name : 'RBMessageNode' }
+Extension { #name : 'OCMessageNode' }
 
 { #category : '*AST-Interpreter-Extension' }
-RBMessageNode >> = anObject [ 
+OCMessageNode >> = anObject [ 
 	self == anObject ifTrue: [^true].
 	anObject isMessage ifFalse: [ ^ false ].
 	(self receiver = anObject receiver 
@@ -13,7 +13,7 @@ RBMessageNode >> = anObject [
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMessageNode >> polymorphicInlineCache [
+OCMessageNode >> polymorphicInlineCache [
 
 	^ self
 		propertyAt: #polymorphicInlineCache

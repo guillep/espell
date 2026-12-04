@@ -1,7 +1,7 @@
-Extension { #name : 'RBMethodNode' }
+Extension { #name : 'OCMethodNode' }
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> accept: visitor on: receiver message: aMessage [
+OCMethodNode >> accept: visitor on: receiver message: aMessage [
 	self isReflective ifTrue: [ 
 		^ visitor 
 			invokeReflectiveMethod: self
@@ -21,36 +21,36 @@ RBMethodNode >> accept: visitor on: receiver message: aMessage [
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> ast [
+OCMethodNode >> ast [
 	
 	^ self
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> code [
+OCMethodNode >> code [
 
 	^ self
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> isNamedPrimitive [
+OCMethodNode >> isNamedPrimitive [
 	
 	^ self primitive isString
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> isReflective [
+OCMethodNode >> isReflective [
 	^ (self hasPragmaNamed: #reflective:)
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> parseTree [
+OCMethodNode >> parseTree [
 	
 	^ self
 ]
 
 { #category : '*AST-Interpreter-Extension' }
-RBMethodNode >> primitive [
+OCMethodNode >> primitive [
 	^ (self pragmas detect: [ :each | each isPrimitive ])
 			arguments first value
 ]

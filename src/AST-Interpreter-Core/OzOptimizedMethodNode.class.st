@@ -1,6 +1,6 @@
 Class {
 	#name : 'OzOptimizedMethodNode',
-	#superclass : 'RBMethodNode',
+	#superclass : 'OCMethodNode',
 	#instVars : [
 		'original'
 	],

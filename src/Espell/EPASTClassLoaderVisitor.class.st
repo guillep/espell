@@ -1,6 +1,6 @@
 Class {
 	#name : 'EPASTClassLoaderVisitor',
-	#superclass : 'RBProgramNodeVisitor',
+	#superclass : 'OCProgramNodeVisitor',
 	#instVars : [
 		'interpreter'
 	],
