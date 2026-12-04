@@ -107,11 +107,11 @@ EPCrossCompilerBinding >> isBehavior [
 ]
 
 { #category : 'lookup' }
-EPCrossCompilerBinding >> lookupVar: aName declare: aBoolean [
+EPCrossCompilerBinding >> lookupVar: aName [
 
 	self allSlots detect: [ :e | e name = aName ] ifFound: [ :e | ^ e ].
 
-	Smalltalk globals reservedVariables at: aName ifPresent: [ :e | ^e ].
+	self class environment pseudoVariables at: aName ifPresent: [ :e | ^e ].
 	
 	(self innerBindingOf: aName) ifNotNil: [ :e | ^ e ].
 
@@ -130,6 +130,12 @@ EPCrossCompilerBinding >> newBindingFor: aRFiClass [
 	^ EPCrossCompilerBinding new
 		class: aRFiClass;
 		environment: environment
+]
+
+{ #category : 'accessing' }
+EPCrossCompilerBinding >> package [
+
+	^ class package
 ]
 
 { #category : 'bindings' }

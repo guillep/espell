@@ -42,12 +42,6 @@ EPLiteralBinding >> asLiteralInObjectSpace: anObjectSpace [
 	self subclassResponsibility
 ]
 
-{ #category : 'literal resolution' }
-EPLiteralBinding >> beStrict [
-
-	noBindingBlock := [ self error: 'There is no global: ', name asString ].
-]
-
 { #category : 'compiling' }
 EPLiteralBinding >> emitStore: methodBuilder [
 	methodBuilder storeIntoLiteralVariable: self.
@@ -76,11 +70,70 @@ EPLiteralBinding >> hash [
 	^ self name hash
 ]
 
-{ #category : 'initialize-release' }
-EPLiteralBinding >> initialize [
+{ #category : 'testing' }
+EPLiteralBinding >> isArgumentVariable [
 
-	super initialize.
-	noBindingBlock := [ objectSpace nilObject ]
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isClassVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isGlobalVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isInstanceVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isInvalidVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isLiteralVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isLocalVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isPoolVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isPseudoVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isSelfOrSuperVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isSelfVariable [
+
+	^ false
 ]
 
 { #category : 'testing' }
@@ -90,13 +143,63 @@ EPLiteralBinding >> isSuperVariable [
 ]
 
 { #category : 'testing' }
+EPLiteralBinding >> isTempVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isThisContextVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isThisProcessVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isUndeclaredVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isUninitialized [
+
+	^ false
+]
+
+{ #category : 'testing' }
 EPLiteralBinding >> isVariableBinding [
 	^true
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isWorkspaceVariable [
+
+	^ false
+]
+
+{ #category : 'testing' }
+EPLiteralBinding >> isWritable [
+	"For bootstrapping purposes, all variables are writable."
+
+	^ true
 ]
 
 { #category : 'accessing' }
 EPLiteralBinding >> key [
 	^name
+]
+
+{ #category : 'comparing' }
+EPLiteralBinding >> literalEqual: another [
+	"The bindings are proxies created on each lookup, so two bindings of the same variable are equal literals. The compiler needs it for the methods with several super sends, which all use the binding of the class as last literal."
+
+	^ self class == another class and: [ self = another ]
 ]
 
 { #category : 'accessing' }

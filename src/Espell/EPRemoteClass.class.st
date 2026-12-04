@@ -55,8 +55,7 @@ EPRemoteClass >> bindingOf: aString [
 	self sharedPools
 		do:
 			[ :pool | (pool bindingOf: aString) ifNotNil: [ :binding | ^ binding ] ].
-	(self superclass bindingOf: aString)
-		ifNotNil: [ :binding | ^ binding ].
+	self superclass ifNotNil: [ :superclass | (superclass bindingOf: aString) ifNotNil: [ :binding | ^ binding ] ].
 	(environment includesClassNamed: aString)
 		ifTrue: [ self haltIf: [ environment isNil ].
 			^ EPGlobalBinding new
@@ -150,8 +149,8 @@ EPRemoteClass >> instanceVariableNames [
 ]
 
 { #category : 'bindings' }
-EPRemoteClass >> lookupVar: aString declare: aBoolean [ 
-	
+EPRemoteClass >> lookupVar: aString [
+
 	^ self bindingOf: aString
 ]
 
@@ -171,6 +170,13 @@ EPRemoteClass >> methods [
 EPRemoteClass >> name [
 
 	^ mirror className
+]
+
+{ #category : 'accessing' }
+EPRemoteClass >> package [
+	"Opal asks the package of the class it compiles for to resolve the scoped selectors. The classes of the object space do not have any, so an unresolved package answering the selectors unchanged is enough."
+
+	^ RGPackage unresolved
 ]
 
 { #category : 'printing' }

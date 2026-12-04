@@ -67,12 +67,18 @@ EPTestClassDefinition >> initializeOn: aClassDefinition environment: anEnvironme
 ]
 
 { #category : 'lookup' }
-EPTestClassDefinition >> lookupVar: aName declare: aBoolean [
+EPTestClassDefinition >> lookupVar: aName [
 
 	classDefinition allSlots
 		detect: [ :slot | slot name = aName ]
 		ifFound: [ :slot | ^ slot ].
-	Smalltalk globals reservedVariables at: aName ifPresent: [ :variable | ^ variable ].
+	self class environment pseudoVariables at: aName ifPresent: [ :variable | ^ variable ].
 	(self classVariableBindingOf: aName) ifNotNil: [ :binding | ^ binding ].
 	^ environment bindingOf: aName
+]
+
+{ #category : 'accessing' }
+EPTestClassDefinition >> package [
+
+	^ classDefinition package
 ]
