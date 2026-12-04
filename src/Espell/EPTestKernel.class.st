@@ -89,6 +89,13 @@ EPTestKernel >> bindingOf: aName [
 		  yourself
 ]
 
+{ #category : 'code provider' }
+EPTestKernel >> bootstrapInterpreter [
+	"The undeclared variables are registered in the Undeclared of the kernel by its interpreter."
+
+	^ interpreter
+]
+
 { #category : 'building' }
 EPTestKernel >> build [
 
@@ -152,7 +159,8 @@ EPTestKernel >> classSpecifications [
 	     #( #ClassDescription #Behavior #fixed 'layout instanceVariables organization' '' '' ) #( #Class #ClassDescription #fixed 'subclasses name classPool sharedPools environment category traitComposition localSelectors'
 	        '' '' ) #( #Metaclass #Class #fixed 'thisClass' '' '' ) #( #CompiledCode #ByteArray #compiledMethod '' '' '' ) #( #CompiledMethod #CompiledCode #compiledMethod '' '' '' )
 	     #( #CompiledBlock #CompiledCode #compiledMethod '' '' '' ) #( #Context #Object #variable 'sender pc stackp method closureOrNil receiver' '' '' )
-	     #( #SmalltalkImage #Object #fixed 'globals' '' '' ) )
+	     #( #SmalltalkImage #Object #fixed 'globals' '' '' )
+	     #( #Undeclared #Object #fixed '' 'LastVariable' '' ) )
 ]
 
 { #category : 'building' }
@@ -450,7 +458,11 @@ EPTestKernel >> methodSpecifications [
 		value: aValue;
 		yourself' ) #( #ChronologyConstants #class 'initialize
 	SecondsInMinute := 60' ) #( #Time #class 'secondsInMinute
-	^ SecondsInMinute' ) )
+	^ SecondsInMinute' )
+	     #( #Undeclared #class 'at: aName put: aValue
+	LastVariable := Association key: aName value: aValue' )
+	     #( #Undeclared #class 'associationAt: aName
+	^ LastVariable' ) )
 ]
 
 { #category : 'private' }
