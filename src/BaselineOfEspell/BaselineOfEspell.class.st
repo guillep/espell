@@ -89,7 +89,7 @@ BaselineOfEspell >> baseline: spec [
 				baseline: 'VMMaker'
 				with: [ 
 					spec
-						repository: 'github://pharo-project/pharo-vm:pharo-12/smalltalksrc' ].
+						repository: 'github://pharo-project/pharo-vm:v12.0.8-beta/smalltalksrc' ].
 
 			spec package: 'AST-Interpreter-Core'.
 			spec package: 'AST-Interpreter-Extension' with: [ spec requires: #( 'AST-Interpreter-Core' ) ].
