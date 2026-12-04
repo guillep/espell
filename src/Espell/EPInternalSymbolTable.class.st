@@ -69,9 +69,7 @@ EPInternalSymbolTable >> initialize [
 EPInternalSymbolTable >> installSymbol: aRemoteSymbol [
 
 	cache at: aRemoteSymbol asLocalLiteral put: aRemoteSymbol.
-	^ objectSpace interpreter
-		evaluateCode: 'SymbolTable system unsafeAdd: aSymbol'
-		withTemps: { 'aSymbol' -> aRemoteSymbol }
+	^ objectSpace interpreter evaluateCode: 'Symbol intern: aSymbol' withTemps: { 'aSymbol' -> aRemoteSymbol }
 ]
 
 { #category : 'private-iterating' }
@@ -98,26 +96,46 @@ EPInternalSymbolTable >> iterateSymbolWeakSet: aWeakSet with: aBlock [
 ]
 
 { #category : 'public' }
-EPInternalSymbolTable >> like: aString ifAbsent: failBlock [
+EPInternalSymbolTable >> like: aString ifAbsent: aBlock [
 
-	self symbolsDo: [ :aRemoteSymbol | 
-		aRemoteSymbol asLocalString = aString ifTrue: [ ^ aRemoteSymbol ] ].
-	^ failBlock value
+	| symbolClass symbolClassPools arrayClass |
+	arrayClass := objectSpace backend arrayClass.
+	symbolClass := objectSpace backend symbolTableClass asClassMirror.
+	symbolClassPools := symbolClass classPool instanceVariableAtIndex: (objectSpace backend instanceVariableMapping dictionaryArrayIndex).
+	1 to: symbolClassPools size do: [ :i | | associationOrNil |
+		associationOrNil := symbolClassPools at: i.
+		associationOrNil isNilObject ifFalse: [ | symbolSet |
+			symbolSet := associationOrNil instanceVariableAtIndex: 2.
+			symbolSet isNilObject ifFalse: [
+				symbolSet basicClass = arrayClass
+					ifTrue: [ 
+						self
+							iterateSymbolArray: symbolSet
+							with:  [ :remoteSymbol | remoteSymbol asLocalString = aString ifTrue: [ ^ remoteSymbol ] ]. ]
+					ifFalse: [ 
+						| found |
+						found := (EPRemoteWeakSet on: symbolSet) like: aString ifAbsent: [ nil ].
+						found ifNotNil: [ ^ found ]]
+					] ] ].
+		^ aBlock value
 ]
 
 { #category : 'public' }
 EPInternalSymbolTable >> symbolsDo: aBlock [
 
-	| symbolTable arrayClass newSymbolsWeakSet oldSymbolsWeakSet |
+	| symbolClass symbolClassPools arrayClass |
 	arrayClass := objectSpace backend arrayClass.
-	symbolTable := objectSpace interpreter evaluateCode: 'SymbolTable system'.
-	newSymbolsWeakSet := symbolTable instanceVariableAtIndex: 1.
-	oldSymbolsWeakSet := symbolTable instanceVariableAtIndex: 2.
-	{ newSymbolsWeakSet . oldSymbolsWeakSet } do: [ :symbolSet |
-		symbolSet isNilObject ifFalse: [
-			symbolSet basicClass = arrayClass
-				ifTrue: [ self iterateSymbolArray: symbolSet with: aBlock ]
-				ifFalse: [ self iterateSymbolWeakSet: symbolSet with: aBlock] ] ]
+	symbolClass := objectSpace backend symbolTableClass asClassMirror.
+	symbolClassPools := symbolClass classPool instanceVariableAtIndex: (self instanceVariableMapping dictionaryArrayIndex).
+	1 to: symbolClassPools size do: [ :i | | associationOrNil |
+		associationOrNil := symbolClassPools at: i.
+		associationOrNil isNilObject ifFalse: [ | symbolSet |
+			symbolSet := associationOrNil instanceVariableAtIndex: 2.
+			symbolSet isNilObject ifFalse: [
+				symbolSet basicClass = arrayClass
+					ifTrue: [ self iterateSymbolArray: symbolSet with: aBlock ]
+					ifFalse: [ self iterateSymbolWeakSet: symbolSet with: aBlock] ] ].
+	].
 ]
 
 { #category : 'accessing' }
