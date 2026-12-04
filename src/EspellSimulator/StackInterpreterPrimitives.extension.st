@@ -7,11 +7,11 @@ StackInterpreterPrimitives >> uncheckedContextStSzeOf: oop [
 	| sz hdr fmt totalLength fixedFields |
 	hdr := objectMemory baseHeader: oop.
 	fmt := objectMemory formatOfHeader: hdr.
-	totalLength := objectMemory lengthOf: oop baseHeader: hdr format: fmt.
+	totalLength := objectMemory lengthOf: oop format: fmt.
 	fixedFields := objectMemory fixedFieldsOf: oop format: fmt length: totalLength.
 	(objectMemory isContextHeader: hdr)
 		ifTrue:
-			[self externalWriteBackHeadFramePointers.
+			[self writeBackHeadFramePointers.
 			sz := self stackPointerForMaybeMarriedContext: oop]
 		ifFalse: [sz := totalLength - fixedFields].
 	^ objectMemory integerObjectOf: sz
