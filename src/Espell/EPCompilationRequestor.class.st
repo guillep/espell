@@ -25,8 +25,12 @@ EPCompilationRequestor >> addTemps: aCollection [
 
 { #category : 'adding' }
 EPCompilationRequestor >> bindingOf: aName [
+	"Answer the variable bound to the given name, or nil if I do not know it so that the lookup continues in the outer scopes."
 
-	^ EPRealLiteralBinding name: aName value: (temps at: aName)
+	^ temps
+		  at: aName
+		  ifPresent: [ :value | EPRealLiteralBinding name: aName value: value ]
+		  ifAbsent: [ nil ]
 ]
 
 { #category : 'adding' }

@@ -53,6 +53,16 @@ EPCrossCompilerTest >> sizeOf: aCompiledCodeMirror [
 ]
 
 { #category : 'tests' }
+EPCrossCompilerTest >> testBlockHasTheSizeOfTheLocalBlock [
+
+	| source block localBlock |
+	source := 'foo ^ [ self bar: 300 ]'.
+	block := (self compile: source inClassNamed: #Object) literalAt: 1.
+	localBlock := (self compileLocally: source inClassNamed: #Object) literalAt: 1.
+	self assert: (self sizeOf: block) equals: localBlock size
+]
+
+{ #category : 'tests' }
 EPCrossCompilerTest >> testBytecodesAreCopied [
 
 	| source method localMethod |

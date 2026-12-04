@@ -21,7 +21,7 @@ EPMethodMapping >> createCompiledMethodWithSize: bytecodeSize andHeader: aMethod
 { #category : 'transformations' }
 EPMethodMapping >> fromLocal: aCompiledMethod [
 	| methodMirror methodSize |
-	methodSize := aCompiledMethod bytecodes size + CompiledMethodTrailer empty size.
+	methodSize := aCompiledMethod bytecodes size + aCompiledMethod class trailerSize.
 	methodMirror := self
 						createCompiledMethodWithSize: methodSize
 						andHeader: aCompiledMethod header.
@@ -33,33 +33,15 @@ EPMethodMapping >> fromLocal: aCompiledMethod [
 { #category : 'transformations' }
 EPMethodMapping >> fromLocal: aCompiledMethod inEnvironment: anEnvironment [
 	| methodMirror methodSize |
-	methodSize := aCompiledMethod bytecode size + CompiledMethodTrailer empty size.
+	methodSize := aCompiledMethod bytecodes size + aCompiledMethod class trailerSize.
 	methodMirror := self
 						createCompiledMethodWithSize: methodSize
 						andHeader: aCompiledMethod header.
-	methodMirror bytecodes: aCompiledMethod bytecode.
+	methodMirror bytecodes: aCompiledMethod bytecodes.
 	aCompiledMethod literals withIndexDo: [ :literal :index |
 		methodMirror literalAt: index put: (literal asLiteralInObjectSpace: objectSpace).
 	].
 	^methodMirror
-]
-
-{ #category : 'transformations' }
-EPMethodMapping >> fromRemote: aRemoteCompiledMethod [
-	| method mirror methodTrailer |
-	mirror := aRemoteCompiledMethod asMethodMirror.
-	methodTrailer := CompiledMethodTrailer empty.
-	method := methodTrailer
-		createMethod: mirror bytecodes size
-		class: CompiledMethod
-		header: mirror header.
-	method bytecodes: mirror bytecodes.
-	method literals: mirror literals.
-	method selector: mirror selector.
-	method methodClass ifNotNil: [ 
-		method literalAt: method numLiterals put: nil -> mirror methodClass asClassMirror.
-	].
-	^ method
 ]
 
 { #category : 'accessing' }

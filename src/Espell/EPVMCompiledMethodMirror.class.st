@@ -40,13 +40,6 @@ EPVMCompiledMethodMirror >> byteAt: anIndex put: aByte [
 ]
 
 { #category : 'accessing' }
-EPVMCompiledMethodMirror >> bytecodes [
-	^ ByteArray streamContents: [ :s |
-		self initialPC to: self endPC do: [:i | 
-			s nextPut: (self byteAt: i) ] ].
-]
-
-{ #category : 'accessing' }
 EPVMCompiledMethodMirror >> bytecodes: someBytecodes [
 
 	| start |
@@ -54,11 +47,6 @@ EPVMCompiledMethodMirror >> bytecodes: someBytecodes [
 	someBytecodes withIndexDo: [ :bytecode :index |
 		self byteAt: start + index put: (bytecode asLiteralInObjectSpace: self backend).
 	]
-]
-
-{ #category : 'accessing' }
-EPVMCompiledMethodMirror >> endPC [
-	^(EPMethodTrailer new method: self) endPC
 ]
 
 { #category : 'accessing' }

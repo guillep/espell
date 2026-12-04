@@ -1,6 +1,6 @@
 Class {
 	#name : 'EPASTClassDefinition',
-	#superclass : 'RBProgramNode',
+	#superclass : 'OCProgramNode',
 	#instVars : [
 		'message'
 	],

@@ -15,6 +15,17 @@ EPASTInterpreter >> astCache: aCache [
 	astCache := aCache
 ]
 
+{ #category : 'private' }
+EPASTInterpreter >> astOfMethodDefinition: aMethodDefinition [
+	"Answer the AST of the method definition, bound to the class definition of the method. We do not use the AST provided by the definition because its semantic analysis binds it to a class of the host environment, and the interpreter needs the class definition to resolve the variables and the super sends. The methods of the host objects manipulated by the interpreter are real compiled methods and keep their own AST."
+
+	aMethodDefinition isCompiledMethod ifTrue: [ ^ aMethodDefinition ast ].
+	^ aMethodDefinition propertyNamed: #espellAST ifAbsentPut: [
+			  (OCParser parseMethod: aMethodDefinition sourceCode)
+				  methodClass: aMethodDefinition methodClass;
+				  yourself ]
+]
+
 { #category : 'reflective' }
 EPASTInterpreter >> blockClosureEnsure: aBlockClosure message: aMessage [
 	
@@ -221,7 +232,7 @@ EPASTInterpreter >> lookupSelector: selector in: class [
 		lookupFrom: class
 		until: [ :c | c includesSelector: selector ]
 		ifNone: [ self error: selector, ' not found in ' , class name ].
-	^ (found methods detect: [ :m | m selector = selector ]) ast
+	^ self astOfMethodDefinition: (found methods detect: [ :m | m selector = selector ])
 ]
 
 { #category : 'private' }

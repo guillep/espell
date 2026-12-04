@@ -51,11 +51,15 @@ EPASTEvaluator >> compile: aString [
 
 { #category : 'compiling' }
 EPASTEvaluator >> compile: aString withTemps: someTemps [
+	"The temporaries are resolved first, then the variables of ProtoObject, then the globals of my environment."
+
 	| ast  compilationContext |
 	ast := self parse: aString.
 	compilationContext := self class compiler compilationContext.
-	compilationContext class: (codeProvider classNamed: #ProtoObject).
-	compilationContext requestor: (EPCompilationRequestor withTemps: someTemps).
+	compilationContext semanticScope: (OCExtraBindingScope new
+		bindings: (EPCompilationRequestor withTemps: someTemps);
+		outerScope: (OCMethodSemanticScope targetingClass: (codeProvider classNamed: #ProtoObject));
+		yourself).
 	compilationContext environment: self environment.
 	ast methodNode
 		compilationContext: compilationContext;

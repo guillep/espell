@@ -17,38 +17,34 @@ EPCrossCompiler >> basicCompileDoItFromSourceCode: sourceCode [
 	env := EPRemoteEnvironment on: objectSpace backend systemDictionary.
 	highLevelUndefinedObjectClass := env classForClassMirror: objectSpace nilObject basicClass.
 	
-	^ (OpalCompiler new
-		options: #(+ optionFullBlockClosure);
-		noPattern: true;
+	"isScripting: comes after class:, which resets the compilation context."
+	^ OpalCompiler new
+		options: #(- optionCleanBlockClosure - optionConstantBlockClosure);
 		source: sourceCode;
 		encoderClass: EncoderForSistaV1;
 		class: highLevelUndefinedObjectClass;
+		isScripting: true;
 		environment: (EPDummyEnvironment on: objectSpace);
-		requestor: nil;
 		productionEnvironment: self class environment;
-		failBlock: [ self error ];
-		parseDoIt) generate
-
-
+		compileOrFail
 ]
 
 { #category : 'private' }
 EPCrossCompiler >> basicCompileSourceCode: sourceCode forClass: aClass [
+	"Clean and constant blocks are disabled because we do not know how to transfer such literals into the object space. They will appear when the bootstrapped image recompiles its methods."
 
 	| options |
-	options := #(+ optionFullBlockClosure).
+	options := #(- optionCleanBlockClosure - optionConstantBlockClosure).
 	aClass className == #Context ifTrue: [ options := options , #(+ optionLongIvarAccessBytecodes) ].
 	
-	^ (OpalCompiler new
+	^ OpalCompiler new
 		options: options;
 		source: sourceCode;
 		encoderClass: EncoderForSistaV1;
 		class: aClass;
-		environment: aClass environment;
-		requestor: nil;
+		environment: (EPUndeclaredEnvironment on: aClass environment);
 		productionEnvironment: self class environment;
-		failBlock: [ self error ];
-		parse) generate
+		compileOrFail
 ]
 
 { #category : 'compiling' }
@@ -57,14 +53,7 @@ EPCrossCompiler >> compile: sourceCode forClass: aClass inEnvironment: anEnviron
 	| localCompiledMethod binding |
 
 	binding := EPCrossCompilerBinding new class: aClass; environment: anEnvironment.
-	[localCompiledMethod := self basicCompileSourceCode: sourceCode forClass: binding. ]
-		on: OCUndeclaredVariableWarning
-		do: [ :e | 
-			e resume:
-				(EPUndeclaredBinding new
-					name: e node name;
-					objectSpace: anEnvironment;
-					yourself) ].
+	localCompiledMethod := self basicCompileSourceCode: sourceCode forClass: binding.
 	^ localCompiledMethod asLiteralInObjectSpace: objectSpace alreadyTransformed: Dictionary new
 ]
 

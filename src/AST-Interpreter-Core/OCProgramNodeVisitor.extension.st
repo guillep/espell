@@ -1,37 +1,37 @@
-Extension { #name : 'TRBProgramNodeVisitor' }
+Extension { #name : 'OCProgramNodeVisitor' }
 
 { #category : '*AST-Interpreter-Core' }
-TRBProgramNodeVisitor >> visitIfFalseNode: aNode [
+OCProgramNodeVisitor >> visitIfFalseNode: aNode [
 
 	^ self visitMessageNode: aNode
 ]
 
 { #category : '*AST-Interpreter-Core' }
-TRBProgramNodeVisitor >> visitIfNilNode: aNode [
+OCProgramNodeVisitor >> visitIfNilNode: aNode [
 
 	^ self visitMessageNode: aNode
 ]
 
 { #category : '*AST-Interpreter-Core' }
-TRBProgramNodeVisitor >> visitIfNode: aNode [
+OCProgramNodeVisitor >> visitIfNode: aNode [
 
 	^ self visitMessageNode: aNode
 ]
 
 { #category : '*AST-Interpreter-Core' }
-TRBProgramNodeVisitor >> visitIfTrueNode: aNode [
+OCProgramNodeVisitor >> visitIfTrueNode: aNode [
 
 	^ self visitMessageNode: aNode
 ]
 
 { #category : '*AST-Interpreter-Core' }
-TRBProgramNodeVisitor >> visitToDoNode: aNode [
+OCProgramNodeVisitor >> visitToDoNode: aNode [
 
 	^ self visitMessageNode: aNode
 ]
 
 { #category : '*AST-Interpreter-Core' }
-TRBProgramNodeVisitor >> visitWhileTrueNode: aNode [
+OCProgramNodeVisitor >> visitWhileTrueNode: aNode [
 
 	^ self visitMessageNode: aNode
 ]

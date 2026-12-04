@@ -28,16 +28,10 @@ StackInterpreterSimulator >> primitiveFunctionPointer: oop [
 
 { #category : '*EspellSimulator' }
 StackInterpreterSimulator >> setMethodUnchecked: aMethodObj [
-	"Set the method and determine the bytecode set based on the method header's sign.
-	 If MULTIPLEBYTECODESETS then a negative header selects the alternate bytecode set.
-	 Conditionalizing the code on MULTIPLEBYTECODESETS allows the header sign bit to be
-	 used for other experiments."
-	<inline: true>
-	method := aMethodObj.
-	self cppIf: MULTIPLEBYTECODESETS
-		ifTrue: [bytecodeSetSelector := (self methodUsesAlternateBytecodeSet: method)
-											ifTrue: [256]
-											ifFalse: [0]]
+	"Set the method without checking that it is a compiled method. This is needed to install nil as the method of the initial frame used to execute primitives during the bootstrap."
+
+	<doNotGenerate>
+	method := aMethodObj
 ]
 
 { #category : '*EspellSimulator' }

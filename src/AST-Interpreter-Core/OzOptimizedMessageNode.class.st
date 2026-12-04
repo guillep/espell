@@ -1,6 +1,6 @@
 Class {
 	#name : 'OzOptimizedMessageNode',
-	#superclass : 'RBMessageNode',
+	#superclass : 'OCMessageNode',
 	#instVars : [
 		'original'
 	],

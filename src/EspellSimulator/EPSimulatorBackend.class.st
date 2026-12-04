@@ -31,12 +31,12 @@ EPSimulatorBackend class >> simulator: aSimulator [
 
 { #category : 'instance-creation' }
 EPSimulatorBackend class >> withOptions: options [
+	"The stack pages are not initialized here because they are allocated through the memory map, which only exists once the memory is allocated. See #forBootstrap."
 
 	| simulator |
 	simulator := StackInterpreterSimulator newWithOptions: options.
 	simulator desiredNumStackPages: 8.
 	simulator instVarNamed: 'assertVEPAES' put: false.
-	simulator initStackPages.
 	^ self simulator: simulator
 ]
 
@@ -277,12 +277,21 @@ EPSimulatorBackend >> createObjectWithFormat: classFormat withSize: aSize classI
 	^ self mirrorOnAddress: oop.
 ]
 
+{ #category : 'initialization' }
+EPSimulatorBackend >> endLinearAllocationInOldSpace [
+	"Stop allocating the objects linearly in the old space (see #forBootstrap) and allocate them in eden from now on. The VM considers the old space as empty when it leaves its bootstrap mode, so we tell it that the free part of the old space starts after the objects we already allocated."
+
+	| endOfAllocatedObjects |
+	endOfAllocatedObjects := self objectMemory freeStart.
+	self objectMemory
+		initializePostBootstrap;
+		setFreeOldSpaceStart: endOfAllocatedObjects
+]
+
 { #category : 'primitives' }
 EPSimulatorBackend >> executePrimitiveMethod: aMethod on: receiver withArguments: aCollection [ 
 
 	| returnValue |
-	self simulator internalizeIPandSP.
-	self simulator externalizeIPandSP.
 	self simulator initPrimCall.
 	self simulator argumentCount: aCollection size.
 	self simulator push: receiver target address.
@@ -317,7 +326,7 @@ EPSimulatorBackend >> executePrimitiveMethod: aMethod on: receiver withArguments
 				^ EPPrimitiveSuccess new value: (self mirrorOnAddress: returnValue) 
 			]
 			ifFalse: [ | function |
-				function := self simulator functionPointerFor: aMethod primitive inClass: nil.
+				function := self simulator functionPointerFor: aMethod primitive.
 				function = 0 ifTrue: [ ^ EPPrimitiveFailed new ].
 				self simulator primitiveFunctionPointer: function.
 				self simulator dispatchFunctionPointer: function.
@@ -334,16 +343,13 @@ EPSimulatorBackend >> executePrimitiveMethod: aMethod on: receiver withArguments
 			self simulator pop: (((self simulator stackPointer - self simulator framePointer) + (self simulator objectMemory wordSize * 5)) min: 0)  abs / self simulator objectMemory wordSize.
 			self assert: self stackIsEmpty.
 			"Recursive xeq affects primErrorCode"
-			self simulator initPrimCall.
-			self simulator internalizeIPandSP].
+			self simulator initPrimCall ]
 ]
 
 { #category : 'primitives' }
 EPSimulatorBackend >> executePrimitiveNumber: number on: receiver withArguments: aCollection [ 
 
 	| returnValue |
-	self simulator internalizeIPandSP.
-	self simulator externalizeIPandSP.
 	self simulator initPrimCall.
 	self simulator argumentCount: aCollection size.
 	self simulator push: receiver target address.
@@ -353,7 +359,7 @@ EPSimulatorBackend >> executePrimitiveNumber: number on: receiver withArguments:
 
 	
 	^ [		| function |
-			function := self simulator functionPointerFor: number inClass: nil.
+			function := self simulator functionPointerFor: number.
 			function = 0 ifTrue: [ ^ EPPrimitiveFailed new ].
 			self simulator primitiveFunctionPointer: function.
 			self simulator dispatchFunctionPointer: function.
@@ -368,8 +374,7 @@ EPSimulatorBackend >> executePrimitiveNumber: number on: receiver withArguments:
 			self simulator pop: (((self simulator stackPointer - self simulator framePointer) + (self simulator objectMemory wordSize*5)) min: 0)  abs / self simulator objectMemory wordSize.
 			self assert: self stackIsEmpty.
 			"Recursive xeq affects primErrorCode"
-			self simulator initPrimCall.
-			self simulator internalizeIPandSP].
+			self simulator initPrimCall ]
 ]
 
 { #category : 'accessing' }
@@ -411,21 +416,37 @@ EPSimulatorBackend >> floatObject: anEPFloatMirror at: anInteger put: anEPMirror
 { #category : 'bootstrap' }
 EPSimulatorBackend >> forBootstrap [
 
+	| memoryManager memoryMap |
+	memoryManager := SlangMemoryManager new
+		                 wordSize: self objectMemory wordSize;
+		                 yourself.
+	self simulator memoryManager: memoryManager.
 	self objectMemory
-		allocateMemoryOfSize: 30 * 1024 * 1024 "10MB of old space"
-		newSpaceSize: 50 * 1024 * 1024 "20MB of new space"
+		memoryManager: memoryManager;
+		ensureMemoryMap;
+		allocateMemoryOfSize: 30 * 1024 * 1024
+		newSpaceSize: 50 * 1024 * 1024
 		stackSize: 16 * 1024
-		codeSize: 0.
-	"self objectMemory
-		setHeapBase: self objectMemory startOfMemory
-		memoryLimit: self objectMemory startOfMemory + (4 * 1024 * 1024)
-		endOfMemory: self objectMemory startOfMemory + 16 * 1024."
+		codeSize: 0
+		methodCacheSize: 0
+		primitiveTraceLogSize: 0
+		rumpCStackSize: 0
+		permSpaceSize: 0.
+
+	"The first objects of the image (nil, false, true, the free lists and the class table) must be laid out at the beginning of the old space. Until the new space is flushed, we allocate linearly in the old space by pointing the allocation pointer of eden to it and by pushing the scavenge threshold to its end."
+	memoryMap := self objectMemory getMemoryMap.
+	self objectMemory
+		instVarNamed: 'freeStart' put: memoryMap oldSpaceStart;
+		instVarNamed: 'scavengeThreshold' put: memoryMap oldSpaceEnd.
+
+	self simulator initStackPages.
+
 	self objectMemory setCheckForLeaks: 15 - 6. "don't check become; or newSpace; soooo many rehashes in bootstrap"
 	self objectMemory bootstrapping: true.
 	self objectMemory lastHash: Object new basicIdentityHash.
 	self objectMemory classTableIndex: 1024.
 	self simulator thisClassIndex: 6. "we are in pharo"
-	self simulator transcript: ThreadSafeTranscript new.
+	self simulator transcript: ThreadSafeTranscript new
 ]
 
 { #category : 'as yet unclassified' }
@@ -638,8 +659,7 @@ EPSimulatorBackend >> initializeExecutionContext [
 	self simulator framePointer: page headFP.
 	self simulator stackPointer: page headSP.
 	self simulator setMethodUnchecked: (self simulator iframeMethod: page headFP).
-	self simulator instructionPointer: 0.
-	self simulator internalizeIPandSP.
+	self simulator instructionPointer: 0
 ]
 
 { #category : 'as yet unclassified' }

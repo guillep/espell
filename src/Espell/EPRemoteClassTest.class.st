@@ -87,7 +87,7 @@ EPRemoteClassTest >> testClassVariableNames [
 
 	| remoteClass |
 	remoteClass := environment classNamed: #Object.
-	self assert: remoteClass classVariableNames equals: Object classVarNames.
+	self assert: remoteClass classVariableNames equals: #( #DependentsFields ).
 ]
 
 { #category : 'tests' }

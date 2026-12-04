@@ -241,7 +241,8 @@ EPTestKernel >> createSystemDefinition [
 		| behavior |
 		behavior := self definitionNamed: specification first.
 		specification second = #class ifTrue: [ behavior := behavior classSide ].
-		behavior compile: specification third classified: 'kernel' ]
+		"Do not compile the method, because the variables of Ring do not have all the methods that the compiler of Pharo 14 needs."
+		(behavior ensureLocalMethodNamed: (OCParser parseMethod: specification third) selector) sourceCode: specification third ]
 ]
 
 { #category : 'building' }
@@ -548,12 +549,13 @@ EPTestKernel >> prepareForExecution [
 
 	| memory |
 	memory := self objectMemory.
-	memory initializePostBootstrap.
+	self backend endLinearAllocationInOldSpace.
+	"The VM allows it when it reads an image, and the kernel does not come from an image."
+	memory segmentManager setCanSwizzle: true.
 	self backend simulator initializeInterpreter: 0.
 	memory flushNewSpace.
 	self backend initializeExecutionContext.
 	memory
-		initializePostBootstrap;
 		initializeNewSpaceVariables;
 		bootstrapping: false;
 		assimilateNewSegment: (memory segmentManager segments at: 0);

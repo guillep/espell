@@ -46,6 +46,14 @@ EPInternalSymbolTable >> cachedSymbols [
 	^ cache keys
 ]
 
+{ #category : 'testing' }
+EPInternalSymbolTable >> hasSymbolTableClass [
+	"The symbol table is moving from the Symbol class to its own class: https://github.com/pharo-project/pharo/pull/19997
+	When all the images we bootstrap have this class, we can remove this method and the code for the images without it."
+
+	^ objectSpace interpreter codeProvider includesClassNamed: #SymbolTable
+]
+
 { #category : 'public' }
 EPInternalSymbolTable >> includesCachedKey: aLocalSymbol [
 
@@ -70,7 +78,9 @@ EPInternalSymbolTable >> installSymbol: aRemoteSymbol [
 
 	cache at: aRemoteSymbol asLocalLiteral put: aRemoteSymbol.
 	^ objectSpace interpreter
-		evaluateCode: 'SymbolTable system unsafeAdd: aSymbol'
+		evaluateCode: (self hasSymbolTableClass
+				 ifTrue: [ 'SymbolTable system unsafeAdd: aSymbol' ]
+				 ifFalse: [ 'Symbol intern: aSymbol' ])
 		withTemps: { 'aSymbol' -> aRemoteSymbol }
 ]
 
@@ -98,15 +108,54 @@ EPInternalSymbolTable >> iterateSymbolWeakSet: aWeakSet with: aBlock [
 ]
 
 { #category : 'public' }
-EPInternalSymbolTable >> like: aString ifAbsent: failBlock [
+EPInternalSymbolTable >> like: aString ifAbsent: aBlock [
 
-	self symbolsDo: [ :aRemoteSymbol | 
-		aRemoteSymbol asLocalString = aString ifTrue: [ ^ aRemoteSymbol ] ].
-	^ failBlock value
+	| symbolClass symbolClassPools arrayClass |
+	self hasSymbolTableClass ifTrue: [
+		self symbolsDo: [ :aRemoteSymbol | aRemoteSymbol asLocalString = aString ifTrue: [ ^ aRemoteSymbol ] ].
+		^ aBlock value ].
+	arrayClass := objectSpace backend arrayClass.
+	symbolClass := objectSpace backend symbolTableClass asClassMirror.
+	symbolClassPools := symbolClass classPool instanceVariableAtIndex: (objectSpace backend instanceVariableMapping dictionaryArrayIndex).
+	1 to: symbolClassPools size do: [ :i | | associationOrNil |
+		associationOrNil := symbolClassPools at: i.
+		associationOrNil isNilObject ifFalse: [ | symbolSet |
+			symbolSet := associationOrNil instanceVariableAtIndex: 2.
+			symbolSet isNilObject ifFalse: [
+				symbolSet basicClass = arrayClass
+					ifTrue: [ 
+						self
+							iterateSymbolArray: symbolSet
+							with:  [ :remoteSymbol | remoteSymbol asLocalString = aString ifTrue: [ ^ remoteSymbol ] ]. ]
+					ifFalse: [ 
+						| found |
+						found := (EPRemoteWeakSet on: symbolSet) like: aString ifAbsent: [ nil ].
+						found ifNotNil: [ ^ found ]]
+					] ] ].
+		^ aBlock value
 ]
 
 { #category : 'public' }
 EPInternalSymbolTable >> symbolsDo: aBlock [
+
+	| symbolClass symbolClassPools arrayClass |
+	self hasSymbolTableClass ifTrue: [ ^ self symbolsOfSymbolTableClassDo: aBlock ].
+	arrayClass := objectSpace backend arrayClass.
+	symbolClass := objectSpace backend symbolTableClass asClassMirror.
+	symbolClassPools := symbolClass classPool instanceVariableAtIndex: (self instanceVariableMapping dictionaryArrayIndex).
+	1 to: symbolClassPools size do: [ :i | | associationOrNil |
+		associationOrNil := symbolClassPools at: i.
+		associationOrNil isNilObject ifFalse: [ | symbolSet |
+			symbolSet := associationOrNil instanceVariableAtIndex: 2.
+			symbolSet isNilObject ifFalse: [
+				symbolSet basicClass = arrayClass
+					ifTrue: [ self iterateSymbolArray: symbolSet with: aBlock ]
+					ifFalse: [ self iterateSymbolWeakSet: symbolSet with: aBlock] ] ].
+	].
+]
+
+{ #category : 'private-iterating' }
+EPInternalSymbolTable >> symbolsOfSymbolTableClassDo: aBlock [
 
 	| symbolTable arrayClass newSymbolsWeakSet oldSymbolsWeakSet |
 	arrayClass := objectSpace backend arrayClass.

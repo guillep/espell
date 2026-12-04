@@ -5,14 +5,14 @@ on: [ push, pull_request, workflow_dispatch ]
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Pharo64-10
+    name: Pharo64-14
     steps:
       - uses: actions/checkout@v7
       - name: Setup smalltalkCI
         uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-image: Pharo64-10
+          smalltalk-image: Pharo64-14
       - name: Load in New Image and Run Tests
-        run: smalltalkci -s Pharo64-10 .pharo.ston
+        run: smalltalkci -s Pharo64-14 .pharo.ston
         shell: bash
         timeout-minutes: 30

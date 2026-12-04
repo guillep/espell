@@ -1,7 +1,7 @@
-Extension { #name : 'RBParser' }
+Extension { #name : 'OCParser' }
 
 { #category : '*EspellSimulator' }
-RBParser class >> parseParameterNames: aString [ 
+OCParser class >> parseParameterNames: aString [ 
 	
 	^ (self parseMethod: aString) argumentNames
 ]
