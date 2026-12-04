@@ -6,12 +6,6 @@ Class {
 	#tag : 'HighLevel'
 }
 
-{ #category : 'source code' }
-EPRemoteMethod >> ast [
-	
-	^ RBExplicitVariableParser parseMethod: self sourceCode
-]
-
 { #category : 'accessing' }
 EPRemoteMethod >> byteAt: anInteger [ 
 	
@@ -35,10 +29,4 @@ EPRemoteMethod >> selector [
 EPRemoteMethod >> size [
 	
 	^ mirror size
-]
-
-{ #category : 'source code' }
-EPRemoteMethod >> sourceCode [
-
-	^ environment sourceCodeForMethod: self
 ]

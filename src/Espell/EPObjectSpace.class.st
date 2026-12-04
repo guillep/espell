@@ -333,7 +333,8 @@ EPObjectSpace >> fromLocalCompiledCode: localCompiledCode alreadyTransformed: al
 
 	alreadyTransformed at: localCompiledCode ifPresent: [ :e | ^ e ]. 
 	
-   methodSize := localCompiledCode bytecode size + CompiledMethodTrailer empty size.
+	"The methods of the host and of the bootstrapped image have trailers of the same size. The compiled blocks have no trailer."
+	methodSize := localCompiledCode bytecodes size + localCompiledCode class trailerSize.
 	header := self convertHeaderToTargetPlatform: localCompiledCode.
 
 	methodMirror := localCompiledCode isCompiledBlock 
@@ -344,7 +345,7 @@ EPObjectSpace >> fromLocalCompiledCode: localCompiledCode alreadyTransformed: al
 						createCompiledMethodWithSize: methodSize
 						andHeader: header ].
 
-	methodMirror bytecodes: localCompiledCode bytecode.
+	methodMirror bytecodes: localCompiledCode bytecodes.
 
 	alreadyTransformed at: localCompiledCode put: methodMirror.
 	
@@ -431,12 +432,6 @@ EPObjectSpace >> fromRemoteByteSymbol: aRemoteByteSymbol [
 { #category : 'transformations' }
 EPObjectSpace >> fromRemoteCharacter: aRemoteCharacter [
 	^Character value: (aRemoteCharacter instanceVariableAtIndex: 1) target asSmallInteger.
-]
-
-{ #category : 'transformations' }
-EPObjectSpace >> fromRemoteCompiledMethod: aRemoteCompiledMethod [
-	
-	^compiledMethodMapping fromRemote: aRemoteCompiledMethod
 ]
 
 { #category : 'transformations' }
